@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agenten-Büro</title>
+<meta name="claude:search" content="Ein gezeichnetes Büro bei Nacht, in dem sechs Agenten-Figuren mit Kulleraugen an Schreibtischen sitzen und live zeigen, woran sie in jedem Chat arbeiten. Man wechselt zwischen Chats, tippt eine Figur an, liest Meldungen und Ergebnisse, hakt eigene Aufgaben ab und trägt Einnahmen ein, von denen die Figuren als Spielregel fiktiv leben. Virtual office, agent dashboard, Aufgabenboard.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito+Sans:wght@400;600;700&display=swap">
+<style>
+:root{--ink:#fff;--soft:#d6ccff;--line:#0d0a2b;--wall:#3a1a9c;--floor:#25106b;--low:#1a0b4d;--card:#33178a;--gelb:#ffdf4a;--cyan:#8fe3ff;--pink:#ff8fc0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--low);color:var(--ink);color-scheme:dark;font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num,button{font-family:"Baloo 2","Trebuchet MS",sans-serif;line-height:1.1;margin:0}
+h1{font-size:clamp(32px,5vw,46px);font-weight:800}h2{font-size:27px;font-weight:800}
+p{margin:0}button,input{font-size:16px;color:inherit}
+button{cursor:pointer;border:0;background:none;text-align:inherit}
+:focus-visible{outline:3px solid var(--gelb);outline-offset:2px}
+.in{max-width:1180px;margin:auto;padding-inline:max(4vw,16px)}
+#wand{background:var(--wall);position:relative;padding-block:22px 30px;border-bottom:12px solid var(--line)}
+#wand .in{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center}
+#lage{color:var(--soft);margin-top:6px;max-width:54ch}
+#tafel{background:#12324a;border:5px solid var(--line);border-radius:14px;padding:12px 18px;min-width:210px}
+#tafel .num{font-size:38px;font-weight:800;color:var(--gelb);display:block}
+#tafel span{font-size:14px;color:#cfe9f7;display:block}
+#bahn{height:10px;border-radius:9px;background:#0a1e2e;margin-top:6px;overflow:hidden}#bahn i{display:block;height:100%;width:0;background:var(--gelb)}
+#chats{display:flex;gap:8px;overflow-x:auto;padding-block:14px 4px}
+#chats button{flex:none;min-height:44px;max-width:270px;padding:6px 16px;border-radius:22px;background:var(--card);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#chats [aria-pressed=true]{background:var(--gelb);color:var(--line)}
+#raum{background:var(--floor);padding-block:0 34px}
+#auftrag{color:var(--soft);padding-block:6px 10px}
+#tische{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 18px}
+.tisch{display:block;width:100%;border-radius:18px;padding:0}
+.tisch svg{display:block;width:100%;height:auto}
+.tisch:hover .kopf{transform:translateY(-3px)}
+.schild{background:var(--card);border-radius:0 0 16px 16px;padding:10px 14px 12px;display:block;min-height:112px;margin-top:-1px}
+.schild b{font-size:19px;font-weight:800;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
+.stat{font:700 13px "Nunito Sans",sans-serif;padding:3px 9px;border-radius:11px;background:#1a0b4d;color:var(--soft)}
+.arbeitet .stat{background:var(--gelb);color:var(--line)}.fertig .stat{background:var(--cyan);color:var(--line)}.wartet .stat,.problem .stat{background:var(--pink);color:var(--line)}
+.schild em{font:400 15px/1.35 "Nunito Sans",sans-serif;color:#efeaff;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-top:5px}
+.vor{display:flex;gap:8px;align-items:center;font:700 13px "Nunito Sans",sans-serif;color:var(--soft);margin-top:9px}.vor i{flex:1;height:8px;border-radius:8px;background:var(--low);overflow:hidden}.vor u{display:block;height:100%;background:#7ff0a8}.knapp u{background:var(--pink)}.erg button{padding:0}
+#regel{color:var(--soft);font-size:15px;padding-top:20px;max-width:75ch}
+.kopf{transition:transform .15s}
+.arbeitet .hl{animation:t .38s infinite alternate}.arbeitet .hr{animation:t .38s .19s infinite alternate}
+.arbeitet .zeile{animation:z 1.6s infinite}.arbeitet .z2{animation-delay:.4s}.arbeitet .z3{animation-delay:.8s}
+@keyframes t{to{transform:translateY(-6px)}}@keyframes z{50%{opacity:.25}}
+#unten{padding-block:38px 56px}
+.zwei{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px}
+ul{list-style:none;margin:14px 0 0;padding:0}
+li{padding:11px 0;border-top:1px solid #47299f}
+li small{color:var(--soft);font-size:14px;display:block}
+.todo{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px}
+.todo input{width:28px;height:28px;margin:6px;accent-color:var(--gelb)}
+.todo label{cursor:pointer;font-weight:700}.todo.ok label{text-decoration:line-through;opacity:.6}
+.erg button{width:100%;min-height:44px;font-weight:700;font-size:18px;color:var(--gelb)}
+#kasse{background:var(--wall);padding-block:36px}
+form{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:end}
+form label{font-size:14px;color:var(--soft);flex:1 1 130px}
+form input{display:block;width:100%;height:46px;margin-top:4px;border-radius:12px;border:2px solid #6d4bd8;background:var(--low);padding:0 12px}
+form button,.zu{min-height:46px;padding:0 20px;border-radius:23px;background:var(--gelb);color:var(--line);font-weight:800}
+.leer{color:var(--soft);margin-top:14px}
+#weg li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px}#weg .num{font-size:20px;font-weight:800;color:var(--gelb)}
+.b{grid-column:1/-1;height:10px;border-radius:9px;background:var(--low);overflow:hidden}.b i{display:block;height:100%;background:var(--cyan);min-width:3px}
+dialog{width:min(680px,calc(100vw - 24px));max-height:86vh;overflow:auto;border:5px solid var(--line);border-radius:20px;background:var(--card);color:var(--ink);padding:22px}
+dialog::backdrop{background:#0d0a2bcc}
+#dtext{white-space:pre-wrap;margin:12px 0 18px;overflow-wrap:anywhere}
+#fehler{background:var(--pink);color:var(--line);padding:10px 16px;font-weight:700}
+@media(max-width:720px){.zwei{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:620px){#wand .in{grid-template-columns:minmax(0,1fr)}#tische{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px}.schild{padding:9px 10px;min-height:132px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<p id="fehler" hidden></p>
+<header id="wand"><div class="in"><div><h1>Agenten-Büro</h1><p id="lage">Die Schreibtische werden geladen.</p></div>
+<div id="tafel"><span>Eingenommen im Januar</span><b class="num" id="summe">0,00 €</b><div id="bahn"><i></i></div><span id="frist"></span></div></div></header>
+<main><section id="raum"><div class="in"><div id="chats" aria-label="Chats"></div><p id="auftrag"></p><div id="tische"></div><p id="regel">Spielregel: Jeder Agent lebt von fiktiven Talern und verbraucht einen am Tag. Der Startvorrat reicht bis 31. Januar. Jeder echte Euro in der Kasse bringt jedem Agenten einen Taler. Kommt nichts herein, sind sie am 1. Februar pleite. Das echte Geld gehört immer dir.</p></div></section>
+<section id="unten"><div class="in zwei"><div><h2>Das brauchen sie von dir</h2><div id="todos"></div></div><div><h2>Was gerade passiert ist</h2><div id="log"></div></div></div></section>
+<section id="kasse"><div class="in zwei"><div><h2>Kasse</h2>
+<form id="fein"><label>Betrag in €<input id="betrag" inputmode="decimal" placeholder="25,00" required></label><label>Woher<input id="quelle" placeholder="Affiliate, Auftrag" required></label><button>Eintragen</button></form>
+<form id="fziel"><label>Dein Ziel bis 31. Januar in €<input id="zielfeld" inputmode="decimal" placeholder="Noch offen"></label><button>Ziel speichern</button></form>
+<div id="ein"></div></div>
+<div><h2>Wie weit ist es bis zum Plattform-Geld?</h2><div id="weg"></div></div></div></section>
+<section id="unten2"><div class="in" style="padding-block:38px 60px"><h2>Ergebnisse der Agenten</h2><div id="erg"></div></div></section></main>
+<dialog id="d"><h2 id="dtitel"></h2><p id="dtext"></p><button class="zu" id="dzu">Schließen</button></dialog>
+<script>
+{
+const $=i=>document.getElementById(i),S='stroke="#0d0a2b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"';
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const A=[
+ {id:'zahlen',n:'Mila',r:'Zahlen und Trends',k:'Liest Aufrufe, Sehdauer und Follower aus und sagt, welche Themen laufen.',c:'#8fe3ff',y:62},
+ {id:'skript',n:'Theo',r:'Themen und Skripte',k:'Sucht die Fakten und schreibt den ersten Satz, das Skript und den Titel.',c:'#ffdf4a',y:62},
+ {id:'video',n:'Viktor',r:'Videoproduktion',k:'Baut Folge, Cover und TikTok-Fassung im Hochformat.',c:'#ff8fc0',y:66},
+ {id:'planung',n:'Pia',r:'Planung und Reichweite',k:'Bereitet Texte, Hashtags und Uhrzeiten für TikTok, YouTube und Instagram vor.',c:'#ffffff',y:70},
+ {id:'geld',n:'Gustav',r:'Geld',k:'Sucht bezahlte Wege: Affiliate, Aufträge, eigene Produkte. Verfolgt das Januar-Ziel.',c:'#ffc229',y:66},
+ {id:'pruefung',n:'Frida',r:'Prüfung',k:'Kontrolliert Fakten, Werbe- und KI-Kennzeichnung und Musikrechte vor jeder Veröffentlichung.',c:'#b6f5d3',y:66}];
+const W={arbeitet:'Arbeitet',fertig:'Fertig',wartet:'Wartet auf dich',problem:'Problem',pause:'Pause',still:'Keine Meldung',pleite:'Pleite'};
+const body=a=>({
+ zahlen:`<rect x="72" y="62" width="26" height="90" rx="6" fill="#ff8fc0" ${S}/><rect x="162" y="48" width="26" height="100" rx="6" fill="#ffdf4a" ${S}/><rect x="92" y="28" width="76" height="120" rx="12" fill="${a.c}" ${S}/>`,
+ skript:`<path d="M96 48h68v100H96z" fill="${a.c}" ${S}/><path d="M96 48h68V34a12 12 0 0 0-12-12h-44a12 12 0 0 0-12 12z" fill="#ff8fc0" ${S}/><path d="M96 40h68" stroke="#e9e4ff" stroke-width="7"/><path d="M152 52v92" stroke="#e5b92a" stroke-width="9"/>`,
+ video:`<circle cx="106" cy="30" r="19" fill="#e9e4ff" ${S}/><circle cx="150" cy="26" r="23" fill="#e9e4ff" ${S}/><circle cx="106" cy="30" r="5"/><circle cx="150" cy="26" r="5"/><path d="M182 76l26-14v50l-26-14z" fill="#d55c93" ${S}/><rect x="74" y="44" width="110" height="104" rx="16" fill="${a.c}" ${S}/>`,
+ planung:`<rect x="78" y="30" width="104" height="118" rx="12" fill="${a.c}" ${S}/><path d="M78 52V42a12 12 0 0 1 12-12h80a12 12 0 0 1 12 12v10z" fill="#ff6a5f" ${S}/><path d="M104 20v20M156 20v20" stroke="#0d0a2b" stroke-width="8" stroke-linecap="round"/>`,
+ geld:`<circle cx="130" cy="82" r="62" fill="${a.c}" ${S}/><circle cx="130" cy="82" r="49" fill="none" stroke="#d98f00" stroke-width="5"/><text x="130" y="50" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="26" fill="#0d0a2b">€</text>`,
+ pruefung:`<path d="M172 48l34-34" stroke="#0d0a2b" stroke-width="22" stroke-linecap="round"/><path d="M174 46l31-31" stroke="#ff8fc0" stroke-width="12" stroke-linecap="round"/><circle cx="128" cy="86" r="58" fill="#ffdf4a" ${S}/><circle cx="128" cy="86" r="44" fill="${a.c}" ${S}/>`})[a.id];
+const face=(y,s)=>{const q=128,p=s==='pause'||s==='still'||s==='pleite';
+ const eye=x=>p?`<path d="M${x-12} ${y+8}q12 10 24 0" fill="none" ${S}/>`:`<circle cx="${x}" cy="${y+8}" r="15" fill="#fff" ${S}/><circle cx="${x+(s==='arbeitet'?4:0)}" cy="${y+(s==='arbeitet'?12:8)}" r="7.5" fill="#0d0a2b"/><circle cx="${x+1}" cy="${y+6}" r="2.5" fill="#fff"/>`;
+ const m=s==='fertig'?`<path d="M${q-14} ${y+32}q14 18 28 0z" fill="#7d1f3a" ${S}/>`:s==='problem'||s==='wartet'?`<ellipse cx="${q}" cy="${y+38}" rx="7" ry="8" fill="#7d1f3a" ${S}/>`:`<path d="M${q-9} ${y+35}q9 6 18 0" fill="none" ${S}/>`;
+ return eye(q-19)+eye(q+19)+m};
+const pic=(a,s)=>`<svg viewBox="0 0 260 190" aria-hidden="true"><ellipse cx="130" cy="186" rx="126" ry="9" fill="#1a0b4d"/><g class="kopf">${body(a)}${face(a.y,s)}
+${s==='wartet'?`<path d="M62 130V74" stroke="#0d0a2b" stroke-width="17" stroke-linecap="round"/><path d="M62 130V74" stroke="${a.c}" stroke-width="8" stroke-linecap="round"/>`:''}</g>
+${s==='pause'||s==='still'||s==='pleite'?`<text x="208" y="44" font-family="Baloo 2,sans-serif" font-weight="800" font-size="25" fill="#d6ccff">z z</text>`:''}${s==='problem'?`<text x="30" y="70" font-family="Baloo 2,sans-serif" font-weight="800" font-size="54" fill="#ff8fc0">!</text>`:''}
+<rect x="6" y="142" width="248" height="48" fill="#8a5cf0" ${S}/><path d="M8 160h244" stroke="#6a3fd0" stroke-width="6"/><rect x="2" y="132" width="256" height="16" rx="6" fill="#b08aff" ${S}/>
+<path d="M186 86h62l6 48h-62z" fill="${s==='arbeitet'?'#dffaff':'#4d31a8'}" ${S}/>${s==='arbeitet'?`<g stroke="#4a8fb0" stroke-width="5" stroke-linecap="round"><path class="zeile" d="M198 100h38"/><path class="zeile z2" d="M200 111h26"/><path class="zeile z3" d="M201 122h34"/></g>`:''}
+<path d="M22 110h24v22H22z" fill="#ff8fc0" ${S}/><path d="M22 115h-6v11h6" fill="none" ${S}/>
+<circle class="hl" cx="92" cy="130" r="11" fill="${a.c}" ${S}/><circle class="hr" cx="160" cy="130" r="11" fill="${a.c}" ${S}/></svg>`;
+const ms=v=>typeof v==='number'?v:Date.parse(v)||0;
+const wann=v=>{const t=ms(v);if(!t)return'';const m=Math.round((Date.now()-t)/6e4);return m<1?'gerade eben':m<60?`vor ${m} Min.`:new Date(t).toLocaleString('de-DE',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};
+const eur=n=>n.toLocaleString('de-DE',{style:'currency',currency:'EUR'});
+const zahl=s=>{s=String(s).replace(/[€\s]/g,'');if(s.includes(',')||/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'').replace(',','.');return s===''?NaN:Number(s)};
+const nam=id=>A.find(a=>a.id===id)?.n||'Chef-Claude';
+const D={chats:[],ag:{},log:[],todos:[],erg:[],ein:[],ziel:null,weg:null};let chat=null,fest=false,ab=[],db=null;
+const desks={};
+for(const a of A){const b=el('button','tisch pause');b.id='tisch-'+a.id;const p=el('span'),s=el('span','schild'),t=el('b','',a.n),st=el('span','stat'),e=el('em'),v=el('span','vor'),vi=el('i'),vu=el('u'),vt=el('span');vi.append(vu);v.append(vi,vt);t.append(st);s.append(t,e,v);b.append(p,s);b.onclick=()=>agent(a);$('tische').append(b);desks[a.id]={b,p,st,e,v,vu,vt,s:null}}
+const taler=()=>{const h=new Date(),t=Math.round((new Date(h.getFullYear(),h.getMonth(),h.getDate())-new Date(2027,0,2))/864e5);return Math.max(0,Math.floor(30-t+D.ein.reduce((s,e)=>s+(+e.betrag||0),0)))};
+const stand=a=>{const x=D.ag[a.id];if(!x||x.status==='pause')return taler()?'pause':'pleite';const s=W[x.status]?x.status:'pause';return s==='arbeitet'&&Date.now()-ms(x.zeit)>20*6e4?'still':s};
+function tische(){let n=0;for(const a of A){const x=D.ag[a.id],s=stand(a),q=desks[a.id];if(s==='arbeitet')n++;
+ if(q.s!==s){q.s=s;q.p.innerHTML=pic(a,s);q.b.className='tisch '+s}
+ const tl=taler();q.vu.style.width=Math.min(100,tl/30*100)+'%';q.vt.textContent=tl+' Taler';q.v.className='vor'+(tl<8?' knapp':'');q.st.textContent=W[s];q.e.textContent=x?.schritt||x?.aufgabe||a.r;q.b.setAttribute('aria-label',`${a.n}, ${a.r}: ${W[s]}. ${q.e.textContent}`)}
+ const c=D.chats.find(c=>c.id===chat),w=A.filter(a=>stand(a)==='wartet').length;
+ $('lage').textContent=!c?'Noch kein Chat hat das Büro geöffnet. Starte einen Chat, dann setzen sich die Agenten an die Arbeit.':n?`${n} von ${A.length} arbeiten gerade an diesem Chat.`:w?'Es wird auf dich gewartet.':'Gerade arbeitet niemand an diesem Chat.';
+ $('auftrag').textContent=c?`Auftrag: ${c.auftrag||c.titel||''}`:''}
+function chats(){const z=$('chats');z.replaceChildren(...D.chats.map(c=>{const b=el('button','',c.titel||'Chat');b.setAttribute('aria-pressed',c.id===chat);b.onclick=()=>{fest=true;waehle(c.id)};return b}))}
+function liste(id,rows,leer){$(id).replaceChildren(rows.length?(()=>{const u=el('ul');u.append(...rows);return u})():el('p','leer',leer))}
+function log(){liste('log',D.log.slice(0,14).map(l=>{const i=el('li','',l.text);i.append(el('small','',`${nam(l.agent)}, ${wann(l.zeit)}`));return i}),'Hier erscheint jede Meldung, sobald ein Agent loslegt.')}
+function todos(){const r=[...D.todos].sort((a,b)=>(!!a.erledigt-!!b.erledigt)||(a.rang||9)-(b.rang||9)||ms(b.zeit)-ms(a.zeit));
+ liste('todos',r.map(t=>{const i=el('li','todo'+(t.erledigt?' ok':'')),c=el('input'),d=el('div'),l=el('label','',t.titel);c.type='checkbox';c.checked=!!t.erledigt;c.id=l.htmlFor='todo-'+t.id;
+ c.onchange=()=>db.doc('todos/'+t.id).update({erledigt:c.checked}).catch(()=>{c.checked=!c.checked;fehler('Der Haken wurde nicht gespeichert. Versuch es noch einmal.')});d.append(l,el('small','',`${t.warum||''} (${nam(t.agent)})`));i.append(c,d);return i}),'Nichts offen.')}
+function erg(){liste('erg',D.erg.map(e=>{const i=el('li','erg'),b=el('button','',e.titel);b.onclick=()=>zeig(e.titel,e.text);i.append(b,el('small','',`${nam(e.agent)}, ${wann(e.zeit)}`));return i}),'Noch keine Ergebnisse.')}
+function kasse(){const j=D.ein.filter(e=>String(e.datum).startsWith('2027-01')).reduce((s,e)=>s+(+e.betrag||0),0),z=+D.ziel?.betrag||0;
+ $('summe').textContent=eur(j);document.querySelector('#bahn i').style.width=z?Math.min(100,j/z*100)+'%':'0';
+ const h=new Date(),t=Math.ceil((new Date(2027,1,1)-h)/864e5);$('frist').textContent=(z?`Ziel ${eur(z)}. `:'Ziel noch offen. ')+(t>1?`Noch ${t} Tage.`:t===1?'Letzter Tag.':'Der Januar ist vorbei.');
+ if(z&&!$('zielfeld').value&&document.activeElement!==$('zielfeld'))$('zielfeld').value=String(z).replace('.',',');
+ liste('ein',D.ein.map(e=>{const i=el('li','',`${eur(+e.betrag||0)} von ${e.quelle}`);i.append(el('small','',new Date(e.datum+'T12:00').toLocaleDateString('de-DE')));const b=el('button','','Löschen');b.style.cssText='min-height:44px;color:var(--cyan)';b.onclick=()=>db.doc('einnahmen/'+e.id).delete().catch(()=>fehler('Löschen hat nicht geklappt.'));i.append(b);return i}),'Noch nichts eingegangen. Trag hier nur Geld ein, das wirklich angekommen ist.')}
+function weg(){const w=D.weg;liste('weg',(w?.zeilen||[]).map(x=>{const i=el('li','',x.was),n=el('span','num',`${(+x.ist).toLocaleString('de-DE')} von ${(+x.soll).toLocaleString('de-DE')}`),b=el('div','b'),f=el('i');f.style.width=Math.min(100,x.ist/x.soll*100)+'%';b.append(f);i.append(n,b);return i}),'Noch keine Zahlen.');
+ if(w?.notiz)$('weg').append(el('p','leer',w.notiz))}
+function zeig(t,x){$('dtitel').textContent=t;$('dtext').textContent=x;$('d').showModal()}
+function agent(a){const x=D.ag[a.id],l=D.log.filter(l=>l.agent===a.id).map(l=>`• ${l.text} (${wann(l.zeit)})`).join('\n');
+ zeig(`${a.n}, ${a.r}`,`${a.k}\n\nStatus: ${W[stand(a)]}${x?.zeit?', zuletzt gemeldet '+wann(x.zeit):''}${x?.aufgabe?'\nAufgabe: '+x.aufgabe:''}${x?.schritt?'\nSchritt: '+x.schritt:''}${l?'\n\nMeldungen in diesem Chat\n'+l:''}`)}
+function fehler(t){$('fehler').hidden=!t;$('fehler').textContent=t||''}
+const rows=s=>s.docs.map(d=>({...d.data(),id:d.id}));
+const bad=()=>fehler('Die Verbindung zum Büro ist unterbrochen. Lade die Seite neu.');
+function waehle(id){if(id===chat)return chats();chat=id;ab.forEach(f=>f());D.ag={};D.log=[];chats();tische();log();
+ ab=[db.collection(`chats/${id}/agenten`).onSnapshot(s=>{D.ag=Object.fromEntries(rows(s).map(r=>[r.id,r]));tische()},bad),
+ db.collection(`chats/${id}/log`).orderBy('zeit','desc').limit(60).onSnapshot(s=>{D.log=rows(s);log()},bad)]}
+$('dzu').onclick=()=>$('d').close();
+$('fein').onsubmit=async e=>{e.preventDefault();const b=zahl($('betrag').value);if(!(b>0))return fehler('Bitte einen Betrag wie 25,00 eingeben.');if(!db)return fehler('Das Büro ist noch nicht verbunden.');
+ const h=new Date(),p=n=>String(n).padStart(2,'0');try{await db.collection('einnahmen').add({betrag:b,quelle:$('quelle').value.trim(),datum:`${h.getFullYear()}-${p(h.getMonth()+1)}-${p(h.getDate())}`,zeit:h.toISOString()});e.target.reset();fehler()}catch{fehler('Der Betrag wurde nicht gespeichert.')}};
+$('fziel').onsubmit=async e=>{e.preventDefault();const b=zahl($('zielfeld').value);if(!(b>0))return fehler('Bitte ein Ziel wie 100 eingeben.');if(!db)return fehler('Das Büro ist noch nicht verbunden.');try{await db.doc('meta/ziel').set({betrag:b});fehler()}catch{fehler('Das Ziel wurde nicht gespeichert.')}};
+tische();chats();log();todos();erg();kasse();weg();
+setInterval(()=>{tische();log();kasse()},6e4);
+(async()=>{db=await window.claude?.use?.('db');if(!db)return fehler('Das Büro ist nur live, wenn du bei Claude angemeldet bist.');
+ db.collection('chats').orderBy('zuletzt','desc').limit(30).onSnapshot(s=>{D.chats=rows(s);if(D.chats[0]&&!(fest&&D.chats.some(c=>c.id===chat)))waehle(D.chats[0].id);else chats();tische()},bad);
+ db.collection('todos').limit(100).onSnapshot(s=>{D.todos=rows(s);todos()},bad);
+ db.collection('ergebnisse').orderBy('zeit','desc').limit(50).onSnapshot(s=>{D.erg=rows(s);erg()},bad);
+ db.collection('einnahmen').orderBy('zeit','desc').limit(200).onSnapshot(s=>{D.ein=rows(s);kasse();tische()},bad);
+ db.doc('meta/ziel').onSnapshot(s=>{D.ziel=s.exists?s.data():null;kasse()},bad);
+ db.doc('meta/weg').onSnapshot(s=>{D.weg=s.exists?s.data():null;weg()},bad);
+})();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),F=['betrag','quelle'];addEventListener('input',()=>h?.snapshot(()=>F.map(i=>$(i).value)),true);h?.ready?.(d=>{if(Array.isArray(d))F.forEach((i,k)=>{if(!$(i).value&&d[k])$(i).value=d[k]})})</script>
+</body></html>
